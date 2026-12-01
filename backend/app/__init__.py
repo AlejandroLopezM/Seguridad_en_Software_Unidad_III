@@ -5,7 +5,17 @@ import traceback
 from flask import Flask, jsonify, request
 from werkzeug.exceptions import HTTPException
 
-from . import db, rutas_auth, rutas_generales, rutas_internas
+from . import (
+    db,
+    rutas_alertas,
+    rutas_auth,
+    rutas_consultas,
+    rutas_creditos,
+    rutas_generales,
+    rutas_internas,
+    rutas_registro,
+    rutas_wearables,
+)
 from .config import cargar_configuracion
 
 
@@ -18,6 +28,10 @@ def create_app() -> Flask:
     app.register_blueprint(rutas_generales.bp)
     app.register_blueprint(rutas_auth.bp)
     app.register_blueprint(rutas_internas.bp)
+    # Módulos de HealthSync (un archivo por módulo, ver CONTRIBUTING.md)
+    for modulo in (rutas_registro, rutas_wearables, rutas_consultas, rutas_alertas, rutas_creditos):
+        app.register_blueprint(modulo.bp)
+    app.register_blueprint(rutas_registro.bp_interno)  # endpoints del robot de validación
     app.teardown_appcontext(db.cerrar)
 
     @app.after_request

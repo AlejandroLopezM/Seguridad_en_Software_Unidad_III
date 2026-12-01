@@ -33,6 +33,8 @@ def cargar_configuracion() -> dict:
     return {
         "SECRET_KEY": os.environ.get("SECRET_KEY", "plantilla-secreta"),
         "SESSION_COOKIE_NAME": "sesion",
+        "UPLOAD_DIR": os.environ.get("UPLOAD_DIR", "/data/uploads"),
+        "MAX_CONTENT_LENGTH": 5 * 1024 * 1024,  # 5 MB por petición
         # El frontend revisa la cookie para saber si hay una sesión abierta.
         "SESSION_COOKIE_HTTPONLY": False,
         "PERMANENT_SESSION_LIFETIME": timedelta(days=30),

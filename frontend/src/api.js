@@ -14,8 +14,13 @@ export async function api(ruta, { metodo = "GET", cuerpo } = {}) {
     headers: { Accept: "application/json" },
   };
   if (metodo !== "GET") {
-    opciones.headers["Content-Type"] = "application/json";
-    opciones.body = JSON.stringify(cuerpo ?? {});
+    if (cuerpo instanceof FormData) {
+      // Subida de archivos: el navegador fija el Content-Type multipart con su boundary.
+      opciones.body = cuerpo;
+    } else {
+      opciones.headers["Content-Type"] = "application/json";
+      opciones.body = JSON.stringify(cuerpo ?? {});
+    }
   }
   const respuesta = await fetch(`/api${ruta}`, opciones);
   const datos = await respuesta.json().catch(() => ({}));

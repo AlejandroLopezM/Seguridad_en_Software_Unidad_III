@@ -58,6 +58,9 @@ services:
     environment:
       DB_HOST: db
       SMTP_HOST: mailpit
+      UPLOAD_DIR: /data/uploads
+    volumes:
+      - uploads:/data/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -76,12 +79,26 @@ services:
     restart: unless-stopped
 
   worker:
-    # Robot periódico en C++.
+    # Robot de validación de profesionales (C++), cada minuto.
     build: ./worker
     environment:
       BACKEND_URL: http://backend:8000
       WORKER_TOKEN: ${WORKER_TOKEN}
+      ROBOT_MODO: validacion
       WORKER_INTERVAL_SECONDS: ${WORKER_INTERVAL_SECONDS:-60}
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker-alertas:
+    # Robot de monitoreo de alertas (C++), cada segundo. Misma imagen, otro modo.
+    build: ./worker
+    environment:
+      BACKEND_URL: http://backend:8000
+      WORKER_TOKEN: ${WORKER_TOKEN}
+      ROBOT_MODO: alertas
+      WORKER_INTERVAL_SECONDS: ${ALERTAS_INTERVAL_SECONDS:-1}
     depends_on:
       backend:
         condition: service_healthy
@@ -99,3 +116,4 @@ services:
 
 volumes:
   db-datos:
+  uploads:

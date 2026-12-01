@@ -1,7 +1,8 @@
-"""Rutas de soporte y ejemplos: salud, configuración, directorio, perfil y API externa."""
+"""Rutas de soporte: salud, configuración, directorio, perfil y API externa de ejemplo."""
 from flask import Blueprint, abort, current_app, jsonify, request, session
 
 from . import api_externa
+from . import registro_servicio as reg
 from .db import confirmar, consultar, ejecutar
 from .seguridad import login_requerido
 
@@ -28,11 +29,12 @@ def config_publica():
 # ----------------------------------------------------------------- Directorio
 @bp.get("/directorio")
 def directorio():
-    """Busca cuentas activas por nombre. Ejemplo para el directorio o catálogo del caso."""
+    """Busca cuentas activas por nombre (con especialidad y costo si son profesionales)."""
     termino = request.args.get("q", "")
     resultados = consultar(
-        "SELECT id, nombre, rol FROM cuentas "
-        f"WHERE estado = 'activo' AND nombre LIKE '%{termino}%' ORDER BY nombre"
+        "SELECT c.id, c.nombre, c.rol, p.especialidad, p.costo_consulta "
+        "FROM cuentas c LEFT JOIN perfiles_profesionales p ON p.cuenta_id = c.id "
+        f"WHERE c.estado = 'activo' AND c.nombre LIKE '%{termino}%' ORDER BY c.nombre"
     )
     return jsonify(resultados=resultados)
 
@@ -44,7 +46,7 @@ def ver_cuenta(id_cuenta):
     cuenta = consultar("SELECT * FROM cuentas WHERE id = %s", (id_cuenta,), uno=True)
     if not cuenta:
         abort(404)
-    return jsonify(cuenta=cuenta)
+    return jsonify(cuenta=reg.serializar(cuenta))
 
 
 @bp.put("/cuentas/<int:id_cuenta>")
@@ -58,7 +60,8 @@ def actualizar_cuenta(id_cuenta):
     confirmar()
     if id_cuenta == session.get("id_cuenta") and "nombre" in datos:
         session["nombre"] = datos["nombre"]
-    return jsonify(cuenta=consultar("SELECT * FROM cuentas WHERE id = %s", (id_cuenta,), uno=True))
+    cuenta = consultar("SELECT * FROM cuentas WHERE id = %s", (id_cuenta,), uno=True)
+    return jsonify(cuenta=reg.serializar(cuenta))
 
 
 # ---------------------------------------------------------------- API externa
