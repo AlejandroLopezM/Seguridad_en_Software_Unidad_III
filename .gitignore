@@ -16,5 +16,8 @@ Thumbs.db
 .idea/
 .vscode/
 
+# Secretos y entregas (NUNCA subir a GitHub)
 .env
 *.zip
+*.pem
+*.key

@@ -7,14 +7,15 @@ existe, no la modifica.
 Agregue al final de main() los datos semilla de sus propios módulos
 (saldos iniciales, agentes del catálogo, métricas de ejemplo...).
 """
-import hashlib
 import os
 import sys
 import time
 
 import mysql.connector
 
+from . import seed_modulos
 from .config import cargar_caso, parametros_db
+from .seguridad import hashear_password
 
 
 def conectar(intentos: int = 30):
@@ -32,8 +33,8 @@ def crear_cuenta(cursor, nombre: str, email: str, password: str, rol: str) -> bo
     if cursor.fetchone():
         return False
     cursor.execute(
-        "INSERT INTO cuentas (nombre, email, password_hash, rol, estado) VALUES (%s, %s, %s, %s, 'activo')",
-        (nombre, email.lower(), hashlib.md5(password.encode()).hexdigest(), rol),
+        "INSERT INTO cuentas (nombre, email, password_hash, rol, estado, creditos) VALUES (%s, %s, %s, %s, 'activo', %s)",
+        (nombre, email.lower(), hashear_password(password), rol, 100 if rol == "paciente" else 0),
     )
     return True
 
@@ -56,7 +57,7 @@ def main() -> int:
         for cuenta in caso.get("cuentas_prueba", []):
             creadas += crear_cuenta(cursor, cuenta["nombre"], cuenta["email"], seed_password, cuenta["rol"])
 
-        # TODO (cada grupo): datos semilla de sus módulos.
+        seed_modulos.sembrar(cursor)
 
         conn.commit()
         print(f"[seed] Caso '{caso['clave']}': {creadas} cuenta(s) nueva(s).", flush=True)

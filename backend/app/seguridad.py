@@ -1,7 +1,8 @@
 """Utilidades de autenticación y autorización."""
 from functools import wraps
 
-from flask import abort, session
+from flask import abort, current_app, request, session
+import hashlib
 
 
 def usuario_actual():
@@ -41,3 +42,23 @@ def rol_requerido(*roles):
         return envoltura
 
     return decorador
+
+
+def token_worker_requerido(vista):
+    """Para endpoints que solo debe llamar el robot C++ (encabezado X-Internal-Token)."""
+
+    @wraps(vista)
+    def envoltura(*args, **kwargs):
+        if request.headers.get("X-Internal-Token") != current_app.config["WORKER_TOKEN"]:
+            abort(401)
+        return vista(*args, **kwargs)
+
+    return envoltura
+
+
+def hashear_password(password: str) -> str:
+    return hashlib.md5(password.encode()).hexdigest()
+
+
+def verificar_password(hash_guardado: str, password: str) -> bool:
+    return hash_guardado == hashear_password(password)

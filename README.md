@@ -1,3 +1,24 @@
+# HealthSync — Seguridad en Software (Fase 1)
+
+Plataforma de salud digital: pacientes, profesionales, wearables, consultas virtuales y alertas.
+Integrantes: Esteban Giovanny Garay Cano, Alejandro Miguel Lopez Castaneda, Samuel Giovanni Colmenares Patino,
+Carlos Sebastian Castillo Silva, Jorge Andres Ayala.
+
+## Instalación y ejecución
+```bash
+cp .env.example .env            # Windows PowerShell: Copy-Item .env.example .env   (CASO=healthsync)
+docker compose up --build       # la primera vez tarda varios minutos
+```
+- Aplicación: http://localhost:8080 · Correos (Mailpit): http://localhost:8025
+- Reiniciar desde cero: `docker compose down -v && docker compose up --build`
+- Cuentas de prueba y estado de cada módulo: ver [`ENTREGA.md`](ENTREGA.md).
+- Servicios: `web` (Vue+nginx), `backend` (Flask), `db` (MySQL), `worker` (robot C++ de validación, 60 s),
+  `worker-alertas` (robot C++ de alertas, 1 s), `mailpit`, `mock-api`, `seed`.
+- Organización del código y flujo de trabajo del equipo: [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+---
+# Documentación original de la plantilla
+
 # Plantilla del proyecto: Seguridad en Software
 
 Punto de partida común para los dos casos del curso: **HealthSync** y **AI Agent Marketplace**. Trae la infraestructura base definida en Docker Compose (web, backend, base de datos, robot en C++, correo de pruebas y simulador de la API externa) y ejemplos de uso de cada pieza del stack. Los módulos de negocio de cada caso los construye el grupo.

@@ -36,7 +36,7 @@ onMounted(buscar);
     <ul class="list-group">
       <li v-for="cuenta in resultados" :key="cuenta.id" class="list-group-item d-flex justify-content-between">
         <span v-html="cuenta.nombre"></span>
-        <span class="badge text-bg-secondary">{{ cuenta.rol }}</span>
+        <span class="badge text-bg-secondary">{{ cuenta.especialidad || cuenta.rol }}</span>
       </li>
     </ul>
   </div>
